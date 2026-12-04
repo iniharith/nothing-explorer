@@ -12,6 +12,17 @@ if($Operation -eq 'broker'){
 $payloadJson=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($PayloadBase64))
 $payload=$payloadJson | ConvertFrom-Json
 switch($Operation){
+ 'openPhotoshop' {
+  $target=[string]$payload.path
+  $exe=$null
+  foreach($hive in @('HKCU:','HKLM:')){
+   $registration=Get-Item -LiteralPath "$hive\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\Photoshop.exe" -ErrorAction SilentlyContinue
+   if($registration){$candidate=[string]$registration.GetValue('');if($candidate -and [IO.File]::Exists($candidate)){$exe=$candidate;break}}
+  }
+  if(!$exe){'false';break}
+  Start-Process -FilePath $exe -ArgumentList ('"'+$target+'"')
+  'true';break
+ }
  'shellImage' {
   if(-not ('ShellImage' -as [type])){Add-Type -Path (Join-Path $PSScriptRoot 'shell-image.cs') -ReferencedAssemblies System.Drawing}
   [ShellImage]::Read([string]$payload.path,[int]$payload.width,[bool]$payload.iconOnly)|ConvertTo-Json -Compress;break
