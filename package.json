@@ -1,6 +1,6 @@
 {
   "name": "nothing-explorer",
-  "version": "0.8.23",
+  "version": "0.8.24",
   "description": "A frosted glass file manager for Windows",
   "main": "src/main.cjs",
   "scripts": {
