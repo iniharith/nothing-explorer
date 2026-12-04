@@ -12,6 +12,16 @@ if($Operation -eq 'broker'){
 $payloadJson=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($PayloadBase64))
 $payload=$payloadJson | ConvertFrom-Json
 switch($Operation){
+ 'archiveDropAutomatic' {
+  Add-Type -Path (Join-Path $PSScriptRoot 'archive-drop-window.cs') -ReferencedAssemblies System.Windows.Forms,System.Drawing
+  [ArchiveDropWindow]::RunAutomatic()
+  break
+ }
+ 'archiveDropWindow' {
+  Add-Type -Path (Join-Path $PSScriptRoot 'archive-drop-window.cs') -ReferencedAssemblies System.Windows.Forms,System.Drawing
+  [ArchiveDropWindow]::Run([string]$payload.path)
+  'true';break
+ }
  'openPhotoshop' {
   $target=[string]$payload.path
   $exe=$null

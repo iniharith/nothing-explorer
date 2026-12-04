@@ -1,6 +1,6 @@
 {
   "name": "nothing-explorer",
-  "version": "0.8.30",
+  "version": "0.8.31",
   "description": "A frosted glass file manager for Windows",
   "main": "src/main.cjs",
   "scripts": {
@@ -39,6 +39,7 @@
       "src/windows.ps1",
       "src/shell-host.ps1",
       "src/shell-host.cs",
+      "src/archive-drop-window.cs",
       "src/file-metadata.cs",
       "vendor/7zip/**/*",
       "src/property-sheet.cs",
