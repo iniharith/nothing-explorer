@@ -35,7 +35,7 @@ action=async function(cmd){try{
  case 'archive':if(!archiveSelected)throw Error('Select an archive file.');await browseArchive(p);return;
  case 'compress':if(!paths.length)throw Error('Select files or folders to compress.');askName('Compress to ZIP','Archive.zip',async name=>{if(!name.toLowerCase().endsWith('.zip'))name+='.zip';notify('Creating ZIP…');return archiveOperation('archiveCreate',[paths,folder.replace(/[\\/]$/,'')+'\\'+name]);});return;
  case 'extract':{const source=archiveSelected?p:$('#archive-dialog').open?activeArchive:null;if(!source)throw Error('Select an archive.');let password=source===activeArchive?activeArchivePassword:undefined;$('#archive-dialog').close();$('#name-dialog').addEventListener('close',()=>{password=undefined;},{once:true});askName('Extract archive to a new folder',ArchiveFormats.stem(basename(source)),async name=>{try{notify('Extracting archive…');const result=await archiveRequest(source,pw=>archiveOperation('archiveExtract',[source,folder.replace(/[\\/]$/,'')+'\\'+name],pw),password);return result.value;}finally{password=undefined;}});return;}
- case 'open':if(paths.length===1&&archiveSelected&&!/\.rar$/i.test(p)){await browseArchive(p);return;}break;
+ case 'open':if(paths.length===1&&archiveSelected&&!/\.(rar|zip)$/i.test(p)){await browseArchive(p);return;}break;
  }
  return capabilityAction(cmd);
 }catch(e){notify(e.message);}};
