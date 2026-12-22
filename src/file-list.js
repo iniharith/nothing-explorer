@@ -11,7 +11,25 @@ class FileListViewport{
  schedule(){if(this.pending)return;this.pending=true;FrameClock.once(()=>{this.pending=false;this.patch();});}
  row(entry,index){const row=document.createElement('div');row.className='entry'+(entry.directory?' folder':'');row.draggable=true;row.setAttribute('role','option');row.title=entry.namespaceItem?(entry.originalLocation||entry.name):entry.path;const drive=driveLocations.find(d=>d.path.toLowerCase()===entry.path.toLowerCase());const p=globalThis.presentation||{columns:['name','modified','type','size'],extensions:true};const name=drive?.name||(p.extensions||entry.directory?entry.name:entry.name.replace(/\.[^.]+$/,''));const values={modified:!drive&&entry.modified>0?new Date(entry.modified).toLocaleDateString(): '—',created:!drive&&entry.created>0?new Date(entry.created).toLocaleDateString():'—',type:entry.type||(entry.directory?'File folder':(entry.extension.toUpperCase()||'')+' file'),size:drive?(drive.total>0?size(drive.total):'Unavailable'):entry.directory?'—':size(entry.size)};row.innerHTML=p.columns.map(key=>key==='name'?`<div class="filename"><span class="file-art">${icon(drive?'drive':entry.directory?'folder':'file')}</span><span class="entry-label"><span>${esc(name)}</span>${drive?driveCapacityMarkup(drive):''}</span></div>`:`<span class="metadata ${key}">${esc(values[key])}</span>`).join('');return row;}
  patch(){const started=performance.now(),m=this.layout(),items=this.items,groupMode=currentGroupMode();const geometryKey=[m.columns,m.stride,m.padding,groupMode].join('|');if(this.geometryKey!==geometryKey){this.geometry=FileLayout.build(items,{columns:m.columns,stride:m.stride,padding:m.padding,group:groupMode});this.geometryKey=geometryKey;}const geometry=this.geometry;this.container.style.height=geometry.height+'px';
-  if(!items.length){for(const row of this.rows.values())row.remove();this.rows.clear();this.container.innerHTML='<div class="empty">No items to show</div>';this.metrics.mounted=0;return;}
+  if(!items.length){
+   for(const row of this.rows.values())row.remove();
+   this.rows.clear();
+   const search=$('#search').value.trim();
+   const message=search?'No matches for “'+search+'”. Try a different search or clear it.'
+     :entries.length?'No visible items. Show hidden items to see the rest.'
+     :tab()?.path.startsWith('shell:')?'No items in this location.':'This folder is empty.';
+   let empty=this.container.querySelector('.empty');
+   if(!empty){
+    empty=document.createElement('div');
+    empty.className='empty';
+    empty.setAttribute('role','status');
+    this.container.replaceChildren(empty);
+   }
+   if(empty.textContent!==message)empty.textContent=message;
+   this.container.style.height='120px';
+   this.metrics.mounted=0;
+   return;
+  }
   this.container.querySelector('.empty')?.remove();const top=this.area.scrollTop-m.listTop,bottom=top+this.area.clientHeight;const {first,end}=FileLayout.range(geometry.boxes,top,bottom,m.stride,4,m.columns);const needed=new Set();let mounted=false;
   for(let i=first;i<end;i++){const e=items[i],drive=driveLocations.find(d=>d.path.toLowerCase()===e.path.toLowerCase()),key=e.path+'\0'+e.modified+'\0'+e.size+'\0'+(drive?drive.free+':'+drive.total:'');needed.add(key);let row=this.rows.get(key);if(!row){row=this.row(e,i);this.rows.set(key,row);this.container.append(row);mounted=true;}row.dataset.index=i;row.setAttribute('aria-posinset',i+1);row.setAttribute('aria-setsize',items.length);const chosen=selected.has(e.path);row.classList.toggle('selected',chosen);row.setAttribute('aria-selected',String(chosen));row.style.height=m.rowHeight+'px';row.style.width=m.width+'px';row.style.left=(m.grid?16+geometry.boxes[i].column*(m.width+9):14)+'px';row.style.top=geometry.boxes[i].top+'px';row.classList.toggle('keyboard-focus',i===focusIndex&&document.activeElement===this.container);}
   for(const [key,row] of this.rows)if(!needed.has(key)){row.remove();this.rows.delete(key);}
